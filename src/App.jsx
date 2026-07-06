@@ -11,9 +11,6 @@ import {
   downloadBlob,
 } from "./utils/color.js";
 
-const DEFAULT_PALETTE = ["#F0EDE6", "#5B8266", "#E9C46A", "#E76F51", "#414141"];
-const MAX_COLORS = 12;
-
 // Presets de cores do Grid Gen 2.
 const GRID_GEN_PRESETS = [
   ["#67432A", "#FF0101", "#FF9D00", "#FFFFFF"],
@@ -21,15 +18,16 @@ const GRID_GEN_PRESETS = [
   ["#1C3EC0", "#3A6AD4", "#7AAAE8", "#F0F2FA"],
 ];
 
+// Paleta inicial = primeiro preset do Grid Gen 2.
+const DEFAULT_PALETTE = [...GRID_GEN_PRESETS[0]];
+const MAX_COLORS = 12;
+
 function AccordionItem({ id, title, open, onToggle, children }) {
   return (
-    <div
-      className="shrink-0"
-      style={{ borderBottom: "1px solid var(--c-border-light)" }}
-    >
+    <div className="accordion-item shrink-0">
       <button
         onClick={() => onToggle(id)}
-        className="w-full px-4 py-4 flex items-center justify-between bg-transparent border-none cursor-pointer"
+        className="accordion-header w-full px-4 py-4 flex items-center justify-between bg-transparent border-none cursor-pointer"
       >
         <span
           className="text-sm font-medium"
@@ -37,24 +35,25 @@ function AccordionItem({ id, title, open, onToggle, children }) {
         >
           {title}
         </span>
-        <svg
-          width="12"
-          height="12"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="var(--c-text)"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          style={{
-            transform: open ? "rotate(180deg)" : "rotate(0deg)",
-            transition: "transform 0.2s ease",
-            flexShrink: 0,
-            opacity: 0.6,
-          }}
-        >
-          <path d="M6 9l6 6 6-6" />
-        </svg>
+        <span className="accordion-chevron flex items-center justify-center">
+          <svg
+            width="12"
+            height="12"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="var(--c-text)"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            style={{
+              transform: open ? "rotate(180deg)" : "rotate(0deg)",
+              transition: "transform 0.2s ease",
+              flexShrink: 0,
+            }}
+          >
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        </span>
       </button>
       <div
         style={{
@@ -67,7 +66,45 @@ function AccordionItem({ id, title, open, onToggle, children }) {
           <div className="px-4 pb-6 flex flex-col gap-5">{children}</div>
         </div>
       </div>
+      <div className="menu-divider" />
     </div>
+  );
+}
+
+function CopyIcon({ size = 14 }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+    </svg>
+  );
+}
+
+function DownloadIcon({ size = 14 }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+      <path d="M7 10l5 5 5-5" />
+      <path d="M12 15V3" />
+    </svg>
   );
 }
 
@@ -184,23 +221,25 @@ export default function App() {
   const arrangeColors = () => {
     setPalette((prev) => {
       if (prev.length < 2) return prev;
-      // Ordena como um arco-íris. Usa croma em RGB (mais robusto que a
-      // saturação HSL, que dispara em tons muito claros/escuros) para
-      // separar neutros (cinza/preto/branco) das cores.
-      const CHROMA_MIN = 0.12;
+      // Ordena como um arco-íris. Usa saturação HSV para decidir se a cor é
+      // "viva" (entra no arco-íris, ordenada por matiz) ou pastel/neutra
+      // (baixa saturação → vai para o fim, ordenada do claro ao escuro).
+      // HSV é mais robusto que croma RGB: pastéis claros como creme/azul-claro
+      // têm croma parecido com cores muitas vezes vivas, mas saturação bem menor.
+      const SAT_MIN = 0.22;
       const info = (hex) => {
         const [r, g, b] = hexToRGB(hex);
         const max = Math.max(r, g, b);
         const min = Math.min(r, g, b);
-        const chroma = (max - min) / 255;
+        const sat = max === 0 ? 0 : (max - min) / max; // saturação HSV
         const { h, l } = hexToHSL(hex);
-        return { chromatic: chroma >= CHROMA_MIN, h, l };
+        return { vivid: sat >= SAT_MIN, h, l };
       };
       return [...prev].sort((a, b) => {
         const ia = info(a);
         const ib = info(b);
-        if (ia.chromatic !== ib.chromatic) return ia.chromatic ? -1 : 1;
-        if (!ia.chromatic) return ib.l - ia.l; // neutros: claro → escuro
+        if (ia.vivid !== ib.vivid) return ia.vivid ? -1 : 1;
+        if (!ia.vivid) return ib.l - ia.l; // pastel/neutro: claro → escuro
         if (Math.round(ia.h) !== Math.round(ib.h)) return ia.h - ib.h;
         return ib.l - ia.l;
       });
@@ -246,6 +285,47 @@ export default function App() {
   };
 
   // Export -------------------------------------------------------------------
+  const copyText = async (text, msg) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast(msg);
+    } catch {
+      showToast("Copy failed");
+    }
+  };
+
+  // Gera o conteúdo textual de um formato de export (usado por download e copy).
+  const buildExportText = (format) => {
+    switch (format) {
+      case "txt":
+        return palette.join("\n");
+      case "json": {
+        const obj = palette.map((c, i) => ({
+          index: i + 1,
+          hex: c,
+          rgb: hexToRGBString(c),
+          hsl: hexToHSLString(c),
+        }));
+        return JSON.stringify(obj, null, 2);
+      }
+      case "css":
+        return (
+          ":root {\n" +
+          palette.map((c, i) => `  --grid-color-${i + 1}: ${c};`).join("\n") +
+          "\n}"
+        );
+      case "tailwind": {
+        const obj = { theme: { extend: { colors: {} } } };
+        palette.forEach((c, i) => {
+          obj.theme.extend.colors[`grid-color-${i + 1}`] = c;
+        });
+        return JSON.stringify(obj, null, 2);
+      }
+      default:
+        return palette.join("\n");
+    }
+  };
+
   const exportPalette = (format) => {
     if (!palette.length) {
       showToast("Empty palette");
@@ -259,52 +339,29 @@ export default function App() {
       return;
     }
 
-    let content = "";
-    let filename = base;
-    let mime = "text/plain";
+    const content = buildExportText(format);
+    const meta = {
+      txt: [".txt", "text/plain"],
+      json: [".json", "application/json"],
+      tailwind: ["-tailwind.json", "application/json"],
+      css: [".css", "text/css"],
+    }[format];
+    if (!meta) return;
 
-    switch (format) {
-      case "txt":
-        content = palette.join("\n");
-        filename += ".txt";
-        break;
-      case "json": {
-        const obj = palette.map((c, i) => ({
-          index: i + 1,
-          hex: c,
-          rgb: hexToRGBString(c),
-          hsl: hexToHSLString(c),
-        }));
-        content = JSON.stringify(obj, null, 2);
-        filename += ".json";
-        mime = "application/json";
-        break;
-      }
-      case "css":
-        content =
-          ":root {\n" +
-          palette.map((c, i) => `  --grid-color-${i + 1}: ${c};`).join("\n") +
-          "\n}";
-        filename += ".css";
-        mime = "text/css";
-        break;
-      case "tailwind": {
-        const obj = { theme: { extend: { colors: {} } } };
-        palette.forEach((c, i) => {
-          obj.theme.extend.colors[`grid-color-${i + 1}`] = c;
-        });
-        content = JSON.stringify(obj, null, 2);
-        filename += "-tailwind.json";
-        mime = "application/json";
-        break;
-      }
-      default:
-        return;
-    }
-
-    downloadBlob(content, filename, mime);
+    downloadBlob(content, base + meta[0], meta[1]);
     showToast(`Exported as ${format.toUpperCase()}`);
   };
+
+  const copyExport = (format, label) => {
+    if (!palette.length) {
+      showToast("Empty palette");
+      return;
+    }
+    // ASE é binário: copia a lista de HEX como fallback textual.
+    const text = format === "ase" ? palette.join("\n") : buildExportText(format);
+    copyText(text, `Copied .${label}`);
+  };
+
 
   const label = { color: "var(--c-text)", opacity: 0.55 };
   const sectionTitle = { color: "var(--c-text)", opacity: 0.5 };
@@ -322,7 +379,7 @@ export default function App() {
             className="font-medium text-[28px] leading-none"
             style={{ color: "var(--c-text)" }}
           >
-            Grid Palette
+            Swatch
           </p>
           <button
             onClick={() => setDark((v) => !v)}
@@ -368,7 +425,7 @@ export default function App() {
         </div>
 
         <div className="flex-1 overflow-y-auto section-scroll flex flex-col">
-          <div className="h-px w-full shrink-0" style={{ backgroundColor: "var(--c-border-light)" }} />
+          <div className="menu-divider" />
 
           {/* Manual color */}
           <AccordionItem
@@ -382,15 +439,26 @@ export default function App() {
                 HEX
               </label>
               <div className="flex gap-3">
-                <input
-                  type="text"
-                  value={hexField}
-                  onChange={(e) => handleHexChange(e.target.value)}
-                  maxLength={7}
-                  spellCheck={false}
-                  className="field-input flex-1 px-3 text-sm text-center uppercase tracking-wider"
-                  style={{ height: 46 }}
-                />
+                <div className="field-wrap group relative flex-1">
+                  <input
+                    type="text"
+                    value={hexField}
+                    onChange={(e) => handleHexChange(e.target.value)}
+                    maxLength={7}
+                    spellCheck={false}
+                    className="field-input w-full pl-8 pr-8 text-sm text-center uppercase tracking-wider"
+                    style={{ height: 46 }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => copyText(hexField, "Copied HEX")}
+                    className="field-copy"
+                    title="Copy HEX"
+                    aria-label="Copy HEX"
+                  >
+                    <CopyIcon />
+                  </button>
+                </div>
                 <label
                   className="color-swatch shrink-0"
                   style={{ backgroundColor: selectedColor }}
@@ -410,25 +478,51 @@ export default function App() {
                 <label className="block text-xs mb-2.5" style={label}>
                   RGB
                 </label>
-                <input
-                  type="text"
-                  value={hexToRGBString(selectedColor)}
-                  readOnly
-                  className="field-input w-full px-2 text-[11px] text-center"
-                  style={{ height: 46 }}
-                />
+                <div className="field-wrap group relative">
+                  <input
+                    type="text"
+                    value={hexToRGBString(selectedColor)}
+                    readOnly
+                    className="field-input w-full pl-6 pr-6 text-[11px] text-center"
+                    style={{ height: 46 }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      copyText(hexToRGBString(selectedColor), "Copied RGB")
+                    }
+                    className="field-copy"
+                    title="Copy RGB"
+                    aria-label="Copy RGB"
+                  >
+                    <CopyIcon size={13} />
+                  </button>
+                </div>
               </div>
               <div>
                 <label className="block text-xs mb-2.5" style={label}>
                   HSL
                 </label>
-                <input
-                  type="text"
-                  value={hexToHSLString(selectedColor)}
-                  readOnly
-                  className="field-input w-full px-2 text-[11px] text-center"
-                  style={{ height: 46 }}
-                />
+                <div className="field-wrap group relative">
+                  <input
+                    type="text"
+                    value={hexToHSLString(selectedColor)}
+                    readOnly
+                    className="field-input w-full pl-6 pr-6 text-[11px] text-center"
+                    style={{ height: 46 }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      copyText(hexToHSLString(selectedColor), "Copied HSL")
+                    }
+                    className="field-copy"
+                    title="Copy HSL"
+                    aria-label="Copy HSL"
+                  >
+                    <CopyIcon size={13} />
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -564,18 +658,19 @@ export default function App() {
               style={{ height: 44 }}
             >
               <svg
-                width="15"
-                height="15"
+                width="16"
+                height="16"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="2"
+                strokeWidth="2.2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               >
-                <path d="M3 6h18" />
-                <path d="M7 12h10" />
-                <path d="M11 18h6" />
+                <line x1="5" y1="20" x2="5" y2="14" />
+                <line x1="10" y1="20" x2="10" y2="10" />
+                <line x1="15" y1="20" x2="15" y2="6" />
+                <line x1="20" y1="20" x2="20" y2="3" />
               </svg>
               Color Arrange
             </button>
@@ -595,14 +690,35 @@ export default function App() {
                 { label: "CSS", fmt: "css" },
                 { label: "ASE", fmt: "ase" },
               ].map(({ label, fmt }) => (
-                <button
+                <div
                   key={label}
-                  onClick={() => exportPalette(fmt)}
-                  className="btn-menu text-xs"
+                  className="btn-menu group relative text-xs"
                   style={{ height: 44 }}
                 >
-                  .{label}
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => exportPalette(fmt)}
+                    className="absolute inset-0 w-full h-full bg-transparent border-none cursor-pointer rounded-[30px]"
+                    title={`Download .${label}`}
+                    aria-label={`Download .${label}`}
+                  />
+                  <span className="export-side left-3 opacity-0 group-hover:opacity-100">
+                    <DownloadIcon size={13} />
+                  </span>
+                  <span className="pointer-events-none select-none">.{label}</span>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      copyExport(fmt, label);
+                    }}
+                    className="export-copy right-2 opacity-0 group-hover:opacity-100"
+                    title={`Copy .${label}`}
+                    aria-label={`Copy .${label}`}
+                  >
+                    <CopyIcon size={13} />
+                  </button>
+                </div>
               ))}
             </div>
           </AccordionItem>
@@ -629,7 +745,7 @@ export default function App() {
 
       {/* Toast */}
       {toast && (
-        <div className="toast fixed bottom-4 right-4 font-bold text-xs px-4 py-2.5 z-50 tracking-wide">
+        <div className="toast fixed top-[6px] left-1/2 -translate-x-1/2 font-bold text-xs px-4 py-2.5 z-50 tracking-wide">
           {toast}
         </div>
       )}

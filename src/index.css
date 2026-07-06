@@ -15,6 +15,10 @@
   --c-btn-bg: #ffffff;
   --c-empty-cell: #d7d2c7;
   --c-accent: #ffc800;
+  --c-glass: rgba(243, 240, 233, 0.66);
+  --c-glass-border: rgba(255, 255, 255, 0.5);
+  --c-shadow: rgba(60, 50, 30, 0.14);
+  --c-hover: #ebe6db;
 }
 
 [data-theme="dark"] {
@@ -25,6 +29,10 @@
   --c-border-medium: #3d3b38;
   --c-btn-bg: #242220;
   --c-empty-cell: #2a2825;
+  --c-glass: rgba(26, 25, 23, 0.62);
+  --c-glass-border: rgba(255, 255, 255, 0.07);
+  --c-shadow: rgba(0, 0, 0, 0.45);
+  --c-hover: #2f2c28;
 }
 
 * {
@@ -202,8 +210,98 @@ body {
   outline: none;
   border-color: var(--c-accent);
 }
+/* Divisória do menu (90%, centralizada) -------------------------------------- */
+.menu-divider {
+  width: 90%;
+  height: 1px;
+  margin: 0 auto;
+  background: var(--c-border-light);
+  flex-shrink: 0;
+}
+
+.accordion-item:last-child .menu-divider {
+  display: none;
+}
+
+/* Cabeçalho do acordeon ------------------------------------------------------ */
+.accordion-item {
+  transition: background-color 0.15s ease;
+}
+.accordion-item:hover {
+  background: var(--c-hover);
+}
+.accordion-header {
+  transition: background-color 0.15s ease;
+}
+.accordion-chevron {
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  opacity: 0.6;
+  transition: background-color 0.15s ease, opacity 0.15s ease;
+}
+.accordion-item:hover .accordion-chevron {
+  opacity: 1;
+  background: rgba(127, 127, 127, 0.2);
+}
+
 .field-input[readonly] {
   opacity: 0.7;
+}
+
+/* Botão copy dentro de campos de texto --------------------------------------- */
+.field-wrap .field-copy {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: none;
+  background: transparent;
+  color: var(--c-text);
+  border-radius: 6px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s ease, background-color 0.15s ease;
+}
+.field-wrap:hover .field-copy {
+  opacity: 0.55;
+}
+.field-wrap .field-copy:hover {
+  opacity: 1;
+  background: var(--c-hover, rgba(127, 127, 127, 0.12));
+}
+
+/* Ícones nos botões de export ------------------------------------------------ */
+.export-side,
+.export-copy {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+  transition: opacity 0.15s ease;
+}
+.export-side {
+  pointer-events: none;
+}
+.export-copy {
+  width: 26px;
+  height: 26px;
+  border: none;
+  background: transparent;
+  border-radius: 7px;
+  cursor: pointer;
+  color: inherit;
+}
+.export-copy:hover {
+  background: rgba(0, 0, 0, 0.12);
 }
 
 /* Seletor de cor swatch redondo ---------------------------------------------- */
@@ -484,9 +582,12 @@ body {
 
 /* Toast ---------------------------------------------------------------------- */
 .toast {
-  background: var(--c-accent);
-  color: #414141;
+  background: var(--c-glass);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+  color: var(--c-text);
   font-family: "Ubuntu Mono", monospace;
-  border-radius: 30px;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+  border: 1px solid var(--c-glass-border);
+  border-radius: 20px;
+  box-shadow: 0 8px 28px var(--c-shadow);
 }
