@@ -1,57 +1,58 @@
 # Changelog
 
-Todas as mudanças notáveis deste projeto. O formato segue, de forma simplificada,
-[Keep a Changelog](https://keepachangelog.com/), e o projeto usa versionamento em
-`package.json` (atualmente **3.0.0**).
+All notable changes to this project. The format loosely follows
+[Keep a Changelog](https://keepachangelog.com/), and the project is versioned in
+`package.json` (currently **3.0.0**).
 
 ## [3.0.0]
 
-Reescrita do gerador de paletas de HTML/JS puro para **React 19 + Vite + Tailwind
-CSS 3**, adotando o padrão visual do projeto **Grid Gen 2**. A versão antiga foi
-preservada em `legacy/`.
+Rewrite of the palette generator from plain HTML/JS to **React 19 + Vite + Tailwind
+CSS 3**, adopting the visual style of the **Grid Gen 2** project. The old version was
+preserved under `legacy/`.
 
 ### Added
 
-- **Extração de cores de imagem** com colorthief (quantização median-cut), marcadores
-  arrastáveis sobre a imagem e extração em tempo real.
-- **Lupa (magnify)** ao arrastar marcadores sobre a imagem.
-- **Parsing de SVG pelo código** (fill/stroke/stop-color em atributos e CSS), evitando
-  perder traços finos que somem na rasterização.
-- **Detecção de imagens em escala de cinza** e ancoragem de preto/branco dominantes
-  (por proporção de pixels), para capturar tons marcantes de fundo.
-- **Drop-to-replace:** arrastar uma nova imagem sobre a atual substitui e atualiza as
-  cores.
-- **Sidebar em acordeon** (multi-open) no padrão Grid Gen 2, com Export como último item
-  e aberto por padrão.
-- **Seções Settings e Preset:** toggle *Show labels*, presets fixos do Grid Gen 2 e
-  salvar/apagar presets próprios (`localStorage`).
-- **Color Arrange:** reordena a paleta como arco-íris (por matiz), com neutros ao final.
-- **Seletor de cor circular por barra** (`.swatch-picker`).
-- **Exportação `.ASE`** (Adobe Swatch Exchange binário) e **`.JSON`** (config Tailwind).
-- **Sombra sutil no grupo de cores** para separar cores claras do fundo.
-- Bordas arredondadas na primeira e última barra de cor.
+- **Image color extraction** with colorthief (median-cut quantization), draggable
+  markers over the image, and real-time extraction.
+- **Loupe (magnify)** while dragging markers over the image.
+- **SVG parsing from code** (fill/stroke/stop-color in attributes and CSS), avoiding the
+  loss of thin strokes that disappear during rasterization.
+- **Grayscale image detection** and anchoring of dominant black/white (by pixel
+  proportion), to capture prominent background tones.
+- **Drop-to-replace:** dragging a new image over the current one replaces it and updates
+  the colors.
+- **Accordion sidebar** (multi-open) in the Grid Gen 2 style, with Export as the last
+  item and open by default.
+- **Settings and Preset sections:** *Show labels* toggle, built-in Grid Gen 2 presets,
+  and save/delete your own presets (`localStorage`).
+- **Color Arrange:** reorders the palette like a rainbow (by hue), with neutrals at the
+  end.
+- **Circular per-bar color picker** (`.swatch-picker`).
+- **`.ASE` export** (binary Adobe Swatch Exchange) and **`.JSON`** (Tailwind config).
+- **Subtle shadow on the color group** to separate light colors from the background.
+- Rounded corners on the first and last color bars.
 
 ### Changed
 
-- **Drag de reorder travado no eixo horizontal:** ghost nativo escondido e preview
-  próprio que acompanha só o eixo X.
-- **Borda de seleção e tracejado de drag** passam a usar a cor neutra do tema
-  (`--c-text`) em vez do amarelo de acento — replicado para o tema escuro.
-- Número, botão de remover e textos das barras aparecem no hover (fixos com
-  *Show labels*).
-- Botão *Close image* virou um ícone **X** compacto.
-- Toggle *Show labels* reconstruído no estilo do Grid Gen 2.
-- Export: substituído `.CSV` por `.JSON` (config Tailwind); ao todo 4 botões
+- **Reorder drag locked to the horizontal axis:** native ghost hidden and a custom
+  preview that follows only the X axis.
+- **Selection border and drag dashes** now use the theme's neutral color (`--c-text`)
+  instead of the yellow accent — replicated for the dark theme.
+- Bar number, remove button and texts appear on hover (fixed with *Show labels*).
+- The *Close image* button became a compact **X** icon.
+- *Show labels* toggle rebuilt in the Grid Gen 2 style.
+- Export: `.CSV` replaced with `.JSON` (Tailwind config); 4 buttons in total
   (`.TXT`, `.JSON`, `.CSS`, `.ASE`).
-- Padding/margens da sidebar ajustados (respiro em torno de textos e botões, divisórias
-  de fora a fora, padding de 16px).
-- Projeto traduzido para inglês na interface.
-- Fundo da página sem o padrão de dots.
+- Sidebar padding/margins adjusted (breathing room around texts and buttons, full-width
+  dividers, 16px padding).
+- Project UI translated to English.
+- Page background without the dots pattern.
 
 ### Fixed
 
-- **Color Arrange** classificava tons quase-brancos/pretos como cores cromáticas por
-  causa da saturação HSL; passou a usar croma em RGB para separar neutros corretamente.
-- Ícone de arquivo indesejado no cursor durante o drag (drag image trocada por GIF
-  transparente pré-carregada + `dropEffect = "move"`).
-- Ao deletar uma cor lida de imagem, o marcador correspondente é removido do preview.
+- **Color Arrange** classified near-white/black tones as chromatic colors due to HSL
+  saturation; switched to RGB chroma to correctly separate neutrals.
+- Unwanted file icon on the cursor during drag (drag image swapped for a pre-loaded
+  transparent GIF + `dropEffect = "move"`).
+- When deleting a color read from an image, the matching marker is removed from the
+  preview.

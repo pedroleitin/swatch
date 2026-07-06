@@ -1,38 +1,38 @@
 # COPILOT.md — Grid Palette
 
-Guia para o GitHub Copilot / agentes de IA neste repositório.
+Guide for GitHub Copilot / AI agents in this repository.
 
-> As instruções de projeto são compartilhadas entre agentes. O conteúdo canônico está
-> em [`CLAUDE.md`](./CLAUDE.md) — leia-o primeiro. Este arquivo resume o essencial.
+> Project instructions are shared across agents. The canonical content lives in
+> [`CLAUDE.md`](./CLAUDE.md) — read it first. This file summarizes the essentials.
 
 ## TL;DR
 
-- **Projeto:** gerador de paletas de cores no padrão visual do **Grid Gen 2**.
-- **Stack:** React 19 + Vite 7 + Tailwind CSS 3 + colorthief. Sem TS, testes ou lint.
-- **Idioma:** responder ao usuário em **português brasileiro**.
-- **Validar:** `npm run build` após qualquer mudança de código (única checagem
-  automatizada). Verificação visual via `playwright-core` (Chrome headless).
-- **Estilo:** usar tokens CSS de `src/index.css` (`--c-*`); nunca hardcodar cores de UI.
-  Replicar componentes do Grid Gen 2 quando existirem.
+- **Project:** color palette generator in the visual style of **Grid Gen 2**.
+- **Stack:** React 19 + Vite 7 + Tailwind CSS 3 + colorthief. No TS, tests or lint.
+- **Language:** reply to the user in **Brazilian Portuguese**.
+- **Validate:** `npm run build` after any code change (the only automated check).
+  Visual verification via `playwright-core` (headless Chrome).
+- **Style:** use CSS tokens from `src/index.css` (`--c-*`); never hardcode UI colors.
+  Replicate Grid Gen 2 components when they exist.
 
-## Comandos
+## Commands
 
 ```bash
 npm install
 npm run dev      # http://localhost:5173 (hot reload)
-npm run build    # dist/ — rodar para validar
+npm run build    # dist/ — run to validate
 npm run preview
 ```
 
-## Mapa do código
+## Code map
 
-| Arquivo | Responsabilidade |
+| File | Responsibility |
 | --- | --- |
-| `src/App.jsx` | Estado da paleta, tema, presets, export, acordeon da sidebar |
-| `src/components/ColorBar.jsx` | Barra de cor: seleção, edição, remover, drag horizontal, swatch |
-| `src/components/ImageExtractor.jsx` | Dropzone, canvas, marcadores, lupa, parsing de SVG |
-| `src/utils/color.js` | Conversões de cor + gerador de `.ase` |
-| `src/index.css` | Tokens de tema + classes de componente |
+| `src/App.jsx` | Palette state, theme, presets, export, sidebar accordion |
+| `src/components/ColorBar.jsx` | Color bar: selection, editing, remove, horizontal drag, swatch |
+| `src/components/ImageExtractor.jsx` | Dropzone, canvas, markers, loupe, SVG parsing |
+| `src/utils/color.js` | Color conversions + `.ase` generator |
+| `src/index.css` | Theme tokens + component classes |
 
-Para detalhes de arquitetura (drag horizontal, extração raster vs SVG, Color Arrange,
-`openAccordion` como `Set`), veja o `CLAUDE.md`.
+For architecture details (horizontal drag, raster vs SVG extraction, Color Arrange,
+`openAccordion` as a `Set`), see `CLAUDE.md`.

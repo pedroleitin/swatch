@@ -1,55 +1,55 @@
 # Grid Palette v3.0
 
-Gerador de paletas de cores com o padrão visual do **Grid Gen 2** (tema creme
-claro + escuro, acento amarelo, fontes Outfit / Ubuntu Mono).
+A color palette generator following the visual language of **Grid Gen 2** (light cream
++ dark theme, yellow accent, Outfit / Ubuntu Mono fonts).
 
-Construído em **React 19 + Vite + Tailwind CSS 3** — a mesma stack do Grid Gen 2.
+Built with **React 19 + Vite + Tailwind CSS 3** — the same stack as Grid Gen 2.
 
-## Rodar localmente
+## Run locally
 
 ```bash
 npm install
-npm run dev      # servidor de desenvolvimento em http://localhost:5173
-npm run build    # build de produção em dist/
-npm run preview  # pré-visualiza o build
+npm run dev      # dev server at http://localhost:5173
+npm run build    # production build in dist/
+npm run preview  # preview the build
 ```
 
-## Funcionalidades
+## Features
 
-- **Cor manual:** editar HEX, seletor de cor circular (swatch), leitura de RGB/HSL.
-- **Extrator de imagem:** solte ou clique para carregar; marcadores arrastáveis sobre
-  a imagem extraem cores em tempo real, com lupa (magnify) ao arrastar; botão *Auto
-  extract*. SVGs têm as cores lidas direto do código (fill/stroke/stop-color), o que
-  preserva traços finos. Arraste uma nova imagem sobre a atual para substituir.
-- **Paleta interativa:** seleção, edição inline do HEX, seletor de cor por barra,
-  remover e reordenar (drag & drop horizontal com preview travado no eixo Y).
-- **Color Arrange:** reordena a paleta como um arco-íris (por matiz), com os tons
-  neutros ao final.
-- **Presets:** presets fixos do Grid Gen 2 + salvar/apagar presets próprios
-  (persistidos em `localStorage`).
-- **Show labels:** exibe número, HEX, RGB e HSL fixos em cada barra.
-- **Exportação:** `.TXT`, `.JSON` (config Tailwind), `.CSS` e `.ASE` (Adobe Swatch
-  Exchange binário).
-- **Tema claro/escuro** persistido em `localStorage`.
-- **Sidebar em acordeon** (multi-open), no padrão do Grid Gen 2.
+- **Manual color:** edit HEX, circular color picker (swatch), RGB/HSL readout.
+- **Image extractor:** drop or click to load; draggable markers over the image extract
+  colors in real time, with a magnifier (loupe) while dragging; *Auto extract* button.
+  SVGs have their colors read straight from the code (fill/stroke/stop-color), which
+  preserves thin strokes. Drag a new image over the current one to replace it.
+- **Interactive palette:** select, inline HEX editing, per-bar color picker, remove and
+  reorder (horizontal drag & drop with a preview locked to the Y axis).
+- **Color Arrange:** reorders the palette like a rainbow (by hue), with neutral tones
+  pushed to the end.
+- **Presets:** built-in Grid Gen 2 presets + save/delete your own presets (persisted in
+  `localStorage`).
+- **Show labels:** displays a fixed number, HEX, RGB and HSL on each bar.
+- **Export:** `.TXT`, `.JSON` (Tailwind config), `.CSS` and `.ASE` (binary Adobe Swatch
+  Exchange).
+- **Light/dark theme** persisted in `localStorage`.
+- **Accordion sidebar** (multi-open), matching the Grid Gen 2 pattern.
 
-## Estrutura
+## Structure
 
 ```
 src/
-  main.jsx                 # entrada React
-  index.css                # tokens de tema + componentes (padrão Grid Gen 2)
-  App.jsx                  # estado da paleta, tema, exportação, layout
+  main.jsx                 # React entry point
+  index.css                # theme tokens + component classes (Grid Gen 2 style)
+  App.jsx                  # palette state, theme, export, layout
   components/
-    ColorBar.jsx           # barra de cor (seleção, edição, drag & drop, swatch)
-    ImageExtractor.jsx     # dropzone, canvas, marcadores, lupa, parsing de SVG
+    ColorBar.jsx           # color bar (selection, editing, drag & drop, swatch)
+    ImageExtractor.jsx     # dropzone, canvas, markers, loupe, SVG parsing
   utils/
-    color.js               # conversões de cor + gerador de arquivo .ase
-legacy/                    # versão anterior em HTML/CSS/JS puro (backup)
+    color.js               # color conversions + .ase file generator
+legacy/                    # previous plain HTML/CSS/JS version (backup)
 ```
 
-## Documentação
+## Documentation
 
-- [`CLAUDE.md`](./CLAUDE.md) / [`COPILOT.md`](./COPILOT.md) — guia para agentes de IA.
-- [`CHANGELOG.md`](./CHANGELOG.md) — histórico de mudanças.
-- [`BACKLOG.md`](./BACKLOG.md) — trabalho pendente.
+- [`CLAUDE.md`](./CLAUDE.md) / [`COPILOT.md`](./COPILOT.md) — guide for AI agents.
+- [`CHANGELOG.md`](./CHANGELOG.md) — change history.
+- [`BACKLOG.md`](./BACKLOG.md) — pending work.
